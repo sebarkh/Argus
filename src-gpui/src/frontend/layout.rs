@@ -37,6 +37,8 @@ const BAR_INSET: f32 = 12.;
 /// refresh control: their menus or actions hang from them.
 pub(in crate::frontend) const PICK_WINDOW: &str = "toolbar-pick-window";
 pub(in crate::frontend) const MORE: &str = "toolbar-more";
+/// The program the Total Commander button starts.
+const TOTAL_COMMANDER: &str = r"E:\Programs\totalcmd\TOTALCMD64.EXE";
 pub(in crate::frontend) const PERFORMANCE_DEVICE_PICKER: &str = "performance-device-picker";
 const RATE: &str = "status-rate";
 /// The search box's shortcut, as the menus write shortcuts.
@@ -1164,7 +1166,8 @@ impl Desktop {
                         )
                     })
                     .collect();
-                row.child(self.segments("process-view", views, cx))
+                row.child(self.total_commander_button())
+                    .child(self.segments("process-view", views, cx))
                     .child(self.featured_button(cx))
                     .child(self.visibility_controls(cx))
                     .child(self.details_button(cx))
@@ -1248,6 +1251,28 @@ impl Desktop {
             }),
         )
         .into_any_element()
+    }
+    /// Starts Total Commander with standard rights, left of the process
+    /// view switcher on the Processes page.
+    fn total_commander_button(&self) -> AnyElement {
+        const TITLE: &str = "Total Commander";
+        self.tool_face("total-commander", "", Some("FolderIcon"), false)
+            .accessibility_label(TITLE)
+            .tooltip(|window, cx| widgets::tooltip(TITLE.to_string(), window, cx))
+            .on_click(|_, _, _| {
+                // Launching waits for the shell: keep it off the UI thread.
+                std::thread::spawn(|| {
+                    let command = crate::tasks::quote(TOTAL_COMMANDER);
+                    if let Err(error) = crate::tasks::launch(0, command, false) {
+                        log::warn!(
+                            "Total Commander failed to start: {:?} 0x{:08X}",
+                            error.kind,
+                            error.code
+                        );
+                    }
+                });
+            })
+            .into_any_element()
     }
     /// The crosshair window picker, beside "More" on every page: press and
     /// drag onto a target window on screen, then release to locate its process.
