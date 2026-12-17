@@ -333,7 +333,8 @@ impl Default for Settings {
             kernel_sensors: false,
             sensor_setup_pending: false,
             ai_access: false,
-            update_check: true,
+            // This fork's builds would be replaced by upstream releases.
+            update_check: false,
             update_notify: true,
             update_channel: UpdateChannel::default(),
             update_route: UpdateRoute::default(),
@@ -1480,6 +1481,8 @@ mod tests {
             file,
             serde_json::json!({
                 "theme": "dark", "onboarding": 1, "seenVersion": "0.6.0", "trayInterval": 30000,
+                // Update checks are off by default in this fork.
+                "updateCheck": true,
                 "historyKeepDays": null,
                 "desktopMonitor": {"locked": true},
                 "taskbarMonitor": {"style": "figures"},
