@@ -1256,7 +1256,7 @@ impl Desktop {
     /// view switcher on the Processes page.
     fn total_commander_button(&self) -> AnyElement {
         const TITLE: &str = "Total Commander";
-        self.tool_face("total-commander", "", Some("FolderIcon"), false)
+        self.tool_face("total-commander", "", Some("TotalCommanderIcon"), false)
             .accessibility_label(TITLE)
             .tooltip(|window, cx| widgets::tooltip(TITLE.to_string(), window, cx))
             .on_click(|_, _, _| {

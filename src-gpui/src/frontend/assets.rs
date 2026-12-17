@@ -165,10 +165,15 @@ const STROKE_WIDTH: &str = "1.875";
 /// Where the restyled icons are served: stroked, and filled as well.
 const STROKED: &str = "argus/stroked/";
 const FILLED: &str = "argus/filled/";
+/// Total Commander's floppy disk redrawn on Lucide's grid: not in the catalog.
+const TOTAL_COMMANDER_ICON: &str = "icons/total-commander.svg";
 
 /// The asset path of a product icon in the interface's stroke. A name ending
 /// in `FilledIcon` fills the outline too.
 pub fn icon_path(name: &str) -> SharedString {
+    if name == "TotalCommanderIcon" {
+        return format!("{STROKED}{TOTAL_COMMANDER_ICON}").into();
+    }
     let prefix = if name.ends_with("FilledIcon") {
         FILLED
     } else {
@@ -227,6 +232,12 @@ impl AssetSource for Assets {
         if path == "argus/logo.svg" {
             return Ok(Some(Cow::Borrowed(include_bytes!(
                 "../../../resources/logo.svg"
+            ))));
+        }
+        if path.strip_prefix(STROKED) == Some(TOTAL_COMMANDER_ICON) {
+            return Ok(Some(Cow::Owned(restyle(
+                include_bytes!("../../../resources/total-commander.svg"),
+                false,
             ))));
         }
         for (prefix, filled) in [(STROKED, false), (FILLED, true)] {
